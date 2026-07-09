@@ -1,0 +1,66 @@
+/* magicrecon-ui.css: Modern, responsive, and utility classes for MagicRecon */
+
+:root {
+  --primary: #1e3c72;
+  --secondary: #2a5298;
+  --accent: #ffd700;
+  --bg: #f5f5f5;
+  --white: #fff;
+  --shadow: 0 2px 8px rgba(30,60,114,0.08);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 28px 0 18px 0;
+  text-align: center;
+}
+
+.btn {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: var(--white);
+  padding: 12px 32px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+}
+
+.grid {
+  display: grid;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-4 { grid-template-columns: 1fr; gap: 12px; }
+}
+
+.hide-mobile { display: block; }
+@media (max-width: 600px) {
+  .hide-mobile { display: none; }
+}
+
+/* Utility classes */
+.text-primary { color: var(--primary); }
+.text-accent { color: var(--accent); }
+.mt-2 { margin-top: 0.5rem; }
+.mt-4 { margin-top: 1rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-4 { margin-bottom: 1rem; }

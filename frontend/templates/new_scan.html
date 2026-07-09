@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}New Scan - MagicRecon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/magicrecon-dashboard.css">
+{% endblock %}
+
+{% block content %}
+<section class="scan-shell">
+    <header class="scan-header">
+        <div class="scan-header-icon" aria-hidden="true">&#128269;</div>
+        <div>
+            <h1 class="scan-title">New Scan</h1>
+            <p class="scan-subtitle">Set up a new reconnaissance scan for your target.</p>
+        </div>
+    </header>
+
+    <form class="scan-card" id="scanForm" enctype="multipart/form-data">
+        <section class="scan-section">
+            <div class="section-title">Target Configuration</div>
+            <div class="section-note">Select a target type and provide the required input.</div>
+
+            <div class="segmented" role="radiogroup" aria-label="Target type">
+                <label class="segment">
+                    <input type="radio" name="target_type" value="domain" checked>
+                    <span>Single Domain</span>
+                </label>
+                <label class="segment">
+                    <input type="radio" name="target_type" value="wildcard">
+                    <span>Wildcard Domain</span>
+                </label>
+                <label class="segment">
+                    <input type="radio" name="target_type" value="list">
+                    <span>Domain List</span>
+                </label>
+            </div>
+
+            <div class="field-group" data-target-input>
+                <label for="target" class="field-label">Target Domain</label>
+                <input type="text" id="target" name="target_value" placeholder="example.com" required class="field-input">
+                <p class="field-help" data-wildcard-help>Use a wildcard to include all subdomains, for example <span>*.example.com</span>.</p>
+            </div>
+
+            <div class="field-group" data-list-upload>
+                <label for="domain_file" class="field-label">Upload Domain List (.txt)</label>
+                <div class="file-upload">
+                    <input type="file" name="domain_file" id="domain_file" accept=".txt">
+                    <span id="fileLabel">No file selected.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="scan-section">
+            <div class="section-title">Primary Scan Mode</div>
+            <div class="section-note">Choose the scan depth that best fits your objective.</div>
+
+            <div class="mode-grid" role="radiogroup" aria-label="Primary scan mode">
+                <label class="mode-card">
+                    <input type="radio" name="mode" value="full" checked>
+                    <div>
+                        <div class="mode-title">Full Scan</div>
+                        <div class="mode-desc">Recommended for a complete assessment.</div>
+                    </div>
+                </label>
+                <label class="mode-card">
+                    <input type="radio" name="mode" value="passive">
+                    <div>
+                        <div class="mode-title">Passive Only</div>
+                        <div class="mode-desc">Low impact discovery without active probing.</div>
+                    </div>
+                </label>
+                <label class="mode-card">
+                    <input type="radio" name="mode" value="vuln">
+                    <div>
+                        <div class="mode-title">Vulnerability Scan</div>
+                        <div class="mode-desc">Focus on vulnerability checks.</div>
+                    </div>
+                </label>
+            </div>
+
+            <button class="toggle-btn" type="button" id="advancedToggle" aria-expanded="false">
+                Advanced scan modes
+            </button>
+            <div class="advanced-panel" id="advancedPanel" hidden>
+                <div class="mode-grid advanced-grid" role="radiogroup" aria-label="Advanced scan mode">
+                    <label class="mode-card compact">
+                        <input type="radio" name="mode" value="recon">
+                        <div>
+                            <div class="mode-title">Recon</div>
+                            <div class="mode-desc">Lightweight recon workflow.</div>
+                        </div>
+                    </label>
+                    <label class="mode-card compact">
+                        <input type="radio" name="mode" value="active">
+                        <div>
+                            <div class="mode-title">Active</div>
+                            <div class="mode-desc">Deeper active enumeration.</div>
+                        </div>
+                    </label>
+                    <label class="mode-card compact">
+                        <input type="radio" name="mode" value="massive">
+                        <div>
+                            <div class="mode-title">Massive</div>
+                            <div class="mode-desc">Wildcard-only high scale scan.</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="scan-section">
+            <div class="section-title">Advanced Options</div>
+            <div class="section-note">Optional settings that help you stay informed.</div>
+
+            <label class="check-row">
+                <input type="checkbox" id="notify" name="notify">
+                <span>Enable notifications when the scan completes</span>
+            </label>
+            <div class="placeholder-option" aria-disabled="true">
+                <div>
+                    <div class="placeholder-title">Additional automation rules</div>
+                    <div class="placeholder-desc">Coming soon</div>
+                </div>
+                <span class="placeholder-pill">Disabled</span>
+            </div>
+        </section>
+
+        <div class="scan-actions">
+            <button type="submit" class="cta-btn" id="startScanBtn" disabled>Start Scan</button>
+            <p class="form-hint">Fields marked as required must be completed before starting.</p>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/new-scan.js"></script>
+{% endblock %}

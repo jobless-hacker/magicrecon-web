@@ -1,0 +1,144 @@
+﻿{% extends "base.html" %}
+
+{% block title %}History - MagicRecon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/magicrecon-dashboard.css">
+{% endblock %}
+
+{% block content %}
+<section class="history-shell">
+    <header class="history-header">
+        <div>
+            <h1 class="history-title">Scan History</h1>
+            <p class="history-subtitle">View all past scans, their status, and results.</p>
+        </div>
+        <div class="history-actions">
+            <button id="refreshBtn" class="action-btn ghost" onclick="loadScans()">Refresh</button>
+            <div class="dropdown">
+                <button id="exportBtn" class="action-btn success">Export</button>
+                <div id="exportMenu" class="history-export-menu">
+                    <a href="#" onclick="exportHistory('csv'); return false;">Export as CSV</a>
+                    <a href="#" onclick="exportHistory('json'); return false;">Export as JSON</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="history-card">
+        <div id="spinner" class="history-spinner">
+            <span class="loader"></span>
+        </div>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Scan ID</th>
+                    <th>Target</th>
+                    <th>Mode</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Started</th>
+                    <th>Finished</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="scanTable">
+                <tr>
+                    <td colspan="8" class="history-empty">Loading scan history...</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Export dropdown logic
+document.addEventListener('DOMContentLoaded', function() {
+    const exportBtn = document.getElementById('exportBtn');
+    const exportMenu = document.getElementById('exportMenu');
+    if (exportBtn && exportMenu) {
+        exportBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            exportMenu.style.display = exportMenu.style.display === 'block' ? 'none' : 'block';
+        });
+        document.addEventListener('click', function() {
+            exportMenu.style.display = 'none';
+        });
+    }
+});
+
+function exportHistory(format) {
+    const url = `/scans/export?format=${format}`;
+    window.open(url, '_blank');
+}
+
+function formatDateParts(dateStr) {
+    if (!dateStr) return { date: '-', time: '' };
+    const d = new Date(dateStr);
+    if (isNaN(d)) return { date: '-', time: '' };
+    return {
+        date: d.toLocaleDateString(),
+        time: d.toLocaleTimeString()
+    };
+}
+
+function statusBadge(status) {
+    const s = (status || '').toLowerCase();
+    let cls = 'status-pill neutral';
+    if (s === 'running') cls = 'status-pill running';
+    else if (s === 'completed') cls = 'status-pill completed';
+    else if (s === 'failed') cls = 'status-pill failed';
+    else if (s === 'stopped') cls = 'status-pill stopped';
+    return `<span class="${cls}" title="${s}">${s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Unknown'}</span>`;
+}
+
+function truncateId(id) {
+    if (!id) return '-';
+    if (id.length <= 14) return id;
+    return `${id.slice(0, 8)}…${id.slice(-6)}`;
+}
+
+async function loadScans() {
+    document.getElementById('spinner').style.display = 'flex';
+    const table = document.getElementById("scanTable");
+    table.innerHTML = '';
+    try {
+        const res = await fetch("/scans");
+        const scans = await res.json();
+        document.getElementById('spinner').style.display = 'none';
+        if (!scans.length) {
+            table.innerHTML = '<tr><td colspan="8" class="history-empty">No scans available</td></tr>';
+            return;
+        }
+        scans.slice().reverse().forEach(scan => {
+            const created = formatDateParts(scan.created_at);
+            const started = formatDateParts(scan.started_at);
+            const finished = formatDateParts(scan.finished_at);
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td class="mono" title="${scan.scan_id}">${truncateId(scan.scan_id)}</td>
+                <td class="target-cell">${scan.target_value || '-'}</td>
+                <td><span class="mode-pill">${scan.mode || '-'}</span></td>
+                <td>${statusBadge(scan.status)}</td>
+                <td><div class="time-stack"><span>${created.date}</span><span>${created.time}</span></div></td>
+                <td><div class="time-stack"><span>${started.date}</span><span>${started.time}</span></div></td>
+                <td><div class="time-stack"><span>${finished.date}</span><span>${finished.time}</span></div></td>
+                <td class="action-cell">
+                    <a href="/results-view?scan_id=${scan.scan_id}" class="action-link">View Results</a>
+                    <a href="/results/export/${encodeURIComponent(scan.scan_id)}" class="icon-link" title="Download Results" download>Download</a>
+                </td>
+            `;
+            table.appendChild(row);
+        });
+    } catch (e) {
+        document.getElementById('spinner').style.display = 'none';
+        table.innerHTML = '<tr><td colspan="8" class="history-empty error">Failed to load scan history.</td></tr>';
+    }
+}
+
+// Initial load
+loadScans();
+</script>
+{% endblock %}

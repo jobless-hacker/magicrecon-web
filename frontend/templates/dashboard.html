@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MagicRecon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/magicrecon-dashboard.css">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+    <header class="dashboard-header">
+        <div class="dashboard-title-row">
+            <div class="dashboard-icon" aria-hidden="true">&#128269;</div>
+            <div>
+                <h1 class="dashboard-title">Dashboard</h1>
+                <p class="dashboard-subtitle">Live overview of scan activity and recent results.</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-total">
+            <div class="stat-label">Total Scans</div>
+            <div class="stat-value" id="totalScans">{{ total }}</div>
+            <div class="stat-icon" aria-hidden="true">&#128451;</div>
+        </div>
+        <div class="stat-card stat-running">
+            <div class="stat-label">Running</div>
+            <div class="stat-value" id="runningScans">{{ running }}</div>
+            <div class="stat-icon" aria-hidden="true">&#9203;</div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="completedScans">{{ completed }}</div>
+            <div class="stat-icon" aria-hidden="true">&#9989;</div>
+        </div>
+        <div class="stat-card stat-failed">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value" id="failedScans">{{ failed }}</div>
+            <div class="stat-icon" aria-hidden="true">&#10060;</div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-card-header">
+            <div>
+                <div class="section-title">Recent Scans</div>
+                <div class="section-note">Latest 10 scans</div>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Scan ID</th>
+                        <th>Domain</th>
+                        <th>Mode</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recentScansTable">
+                    {% if scans and scans|length > 0 %}
+                        {% for scan in scans %}
+                            <tr data-scan-id="{{ scan.scan_id }}">
+                                <td>{{ scan.scan_id }}</td>
+                                <td>{{ scan.target_value }}</td>
+                                <td>{{ scan.mode|capitalize }}</td>
+                                <td>
+                                    {% if scan.status == 'completed' %}
+                                        <span class="status-badge status-completed">Completed</span>
+                                    {% elif scan.status == 'running' %}
+                                        <span class="status-badge status-running">Running</span>
+                                    {% elif scan.status == 'failed' %}
+                                        <span class="status-badge status-failed">Failed</span>
+                                    {% elif scan.status == 'stopped' %}
+                                        <span class="status-badge status-stopped">Stopped</span>
+                                    {% else %}
+                                        <span class="status-badge status-neutral">{{ scan.status|capitalize }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="actions-cell">
+                                    {% if scan.status == 'completed' %}
+                                        <a class="action-btn primary" href="/results-view?scan_id={{ scan.scan_id }}">View</a>
+                                        <a class="icon-btn" href="/results/export/{{ scan.scan_id }}" title="Export" aria-label="Export">&#8681;</a>
+                                        <button type="button" class="icon-btn dash-action-rerun" title="Rerun" aria-label="Rerun">&#8635;</button>
+                                    {% elif scan.status == 'running' %}
+                                        <button type="button" class="icon-btn dash-action-stop" title="Stop" aria-label="Stop">&#9208;</button>
+                                    {% elif scan.status == 'failed' %}
+                                        <button type="button" class="icon-btn dash-action-rerun" title="Rerun" aria-label="Rerun">&#8635;</button>
+                                    {% else %}
+                                        <span class="action-muted">No actions</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="5" class="empty-state">No scans found.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="/new" class="cta-link"><button class="cta-btn">+ New Scan</button></a>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard-interactive.js"></script>
+<script src="/static/js/rerun.js"></script>
+<script src="/static/js/stop.js"></script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Live Scan - MagicRecon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/magicrecon-dashboard.css">
+{% endblock %}
+
+{% block content %}
+<section class="live-shell">
+    <header class="scan-header live-header">
+        <div class="scan-header-icon" aria-hidden="true">LS</div>
+        <div>
+            <h1 class="scan-title">Live Scan Monitor</h1>
+            <p class="scan-subtitle">Monitor running scans in real time.</p>
+        </div>
+    </header>
+
+    <div class="live-controls">
+        <label class="field-group">
+            <span class="field-label">Select running scan</span>
+            <select id="scanDropdown" class="field-input"></select>
+        </label>
+        <label class="field-group">
+            <span class="field-label">Scan ID</span>
+            <input type="text" id="scanIdInput" class="field-input" placeholder="Enter Scan ID">
+        </label>
+        <div class="live-control-actions">
+            <button id="connectBtn" class="action-btn primary" type="button">Connect</button>
+            <button id="stopBtn" class="action-btn danger" type="button" style="display:none;">Stop Scan</button>
+            <button id="clearBtn" class="action-btn ghost" type="button">Clear</button>
+            <label class="toggle-pill">
+                <input type="checkbox" id="autoScrollToggle" checked>
+                <span>Auto-scroll</span>
+            </label>
+        </div>
+        <div class="connection-status" id="scanStatus" role="status">
+            <span class="status-dot" data-state="disconnected"></span>
+            <span class="status-text">Not connected</span>
+        </div>
+    </div>
+
+    <div id="scanMeta" class="live-meta" style="display:none;"></div>
+
+    <div id="spinner" class="history-spinner" style="display:none;">
+        <span class="loader"></span>
+    </div>
+
+    <section class="terminal-panel">
+        <div class="terminal-empty" id="terminalEmpty">
+            <div class="terminal-empty-title">No live scan connected</div>
+            <div class="terminal-empty-sub">Select a running scan and click Connect to start monitoring.</div>
+        </div>
+        <pre id="terminal" class="terminal-output"></pre>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/live-scan.js"></script>
+{% endblock %}

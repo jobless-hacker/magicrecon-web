@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Results - MagicRecon{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/magicrecon-dashboard.css">
+{% endblock %}
+
+{% block content %}
+<section class="results-shell results-fullwidth">
+    <header class="scan-header results-header">
+        <div class="scan-header-icon" aria-hidden="true">&#128202;</div>
+        <div>
+            <h1 class="scan-title">Scan Results</h1>
+            <p class="scan-subtitle">Explore scan output by phase and result type.</p>
+        </div>
+    </header>
+
+    <div class="results-controls">
+        <label class="field-group">
+            <span class="field-label">Saved Domains</span>
+            <select id="domainDropdown" class="field-input"></select>
+        </label>
+        <label class="field-group">
+            <span class="field-label">Domain</span>
+            <input type="text" id="domainInput" class="field-input" placeholder="example.com">
+        </label>
+        <div class="results-actions">
+            <button id="loadBtn" class="action-btn primary" type="button">Load Results</button>
+            <button id="exportBtn" class="action-btn" type="button" title="Download results as ZIP">Export</button>
+        </div>
+    </div>
+
+    <div class="results-layout">
+        <aside class="results-explorer" aria-label="Results Explorer">
+            <div class="explorer-header">
+                <div>
+                    <div class="section-title">Results Explorer</div>
+                    <div class="section-note">Grouped by scan phase</div>
+                </div>
+            </div>
+            <div class="explorer-body" id="resultsExplorer">
+                <div id="treeSpinner" class="explorer-spinner" style="display:none;">
+                    <span class="loader"></span>
+                </div>
+                <p id="treeMsg" class="explorer-empty">Select a domain to view results.</p>
+            </div>
+        </aside>
+        <section class="results-viewer">
+            <div class="viewer-header">
+                <div class="section-title">File Preview</div>
+                <div class="section-note" id="viewerMeta">Select a file to view contents.</div>
+            </div>
+            <pre id="viewer" class="viewer-content">Select a file to view contents.</pre>
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/results-explorer.js"></script>
+{% endblock %}

@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+backend/targets/
+backend/app/storage/scans.json
+*.log
+.DS_Store
