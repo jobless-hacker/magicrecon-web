@@ -1,5 +1,12 @@
 # MagicRecon Web — Automated Reconnaissance Platform
 
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat&logo=fastapi&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat)
+![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?style=flat&logo=linux&logoColor=black)
+![GitHub last commit](https://img.shields.io/github/last-commit/jobless-hacker/magicrecon-web?style=flat)
+![GitHub repo size](https://img.shields.io/github/repo-size/jobless-hacker/magicrecon-web?style=flat)
+
 A full-stack web application that provides a browser-based dashboard for managing and running [MagicRecon](https://github.com/robotshell/magicRecon) security reconnaissance scans.
 
 ## Features
@@ -23,6 +30,12 @@ A full-stack web application that provides a browser-based dashboard for managin
 ## Architecture
 
 ### System Architecture Diagram
+
+<p align="center">
+  <img src="https://mermaid.ink/img/pako:eNqNVE1v2zAM_SuETi6QOv1IYh-GFk2xHoYOyLpLfWBk2hYqi4Ykp80W_PdRsuPEabEcbPK9R_KRUvaMSJUhC5kq9TfNUSuYLKQxYNn5PY8-3HKjgbF7ZuDS-AJ77z-Bwr_cMA3SYJ0iiMjNmCZ0y_RLqSbwaNJfRqNfcDnqQZhqBX_CJBgXe-D6sCYj7jQ8YHnHFfzzHMswpBpWDANzKPRpUmAhj_cCHhGFk5UTtPBclb5OJOPc9IKXaJmeIMOHRxgMY2SqJBxPDIr0GlZaKh4jYWqM8U1aJTHj1iZNIwmFvVLFoWvWAnBLxQ9Bh8Wug5YwI-YI8PjUlH_-GWyeF4jxpKp2Mfh0KfS7rCrFJZHl0y6h7diyhW2SVcAXPWLHIeI0kTOHQKcIyPMX9xKVi3hSvJCm4c8ryXG_BSKXKO4dOhIFcpkGGLv1pjI8VaI-sUC-MNdcYemv4DnIJZMsWPPtXjLKSH0kZ-t9IVe8xDqDiTXZVPUc3QgXW_VhWzBH3M3TXkOD7Dd7yH6KCUuPJzGx8f7uo5_QR-g7-eKrGHR-jRFe-t81yvO51MdUJ5ygIa4q5jcCHpEFuswH_Ea44x5tMH-bvCbB3Z6bHBhauv-m4E_5QxbGXQfauJuW70ztJ_yrV3EW0YzxuCZBbHhFT5QQXP0kQWdjVrIlFfNSUhGaocNKfLguISVOkGWTCiilgKPBBRXSTi-1VmmjL_DxOLieXWXB5fiKz2aziXcV-NNgFkyD-MK7YuE4mEfhPIymkT_3JsFkMo_iy8nlNLi6CIMgCuIJe2fhOAqn4SyKZpN4No3CYD6L_cksDIPZhL0DrctqUQ" alt="Architecture Diagram" width="800"/>
+</p>
+
+> 💡 *The diagram below is also rendered natively by GitHub using Mermaid:*
 
 ```mermaid
 graph TB
