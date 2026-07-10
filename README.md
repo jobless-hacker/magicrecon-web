@@ -49,7 +49,7 @@ magicrecon-web/
 
 ```bash
 # Clone the repo
-git clone https://github.com/YOUR_USERNAME/magicrecon-web.git
+git clone https://github.com/jobless-hacker/magicrecon-web.git
 cd magicrecon-web/backend
 
 # Install MagicRecon dependencies
