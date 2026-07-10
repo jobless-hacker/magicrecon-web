@@ -22,19 +22,180 @@ A full-stack web application that provides a browser-based dashboard for managin
 
 ## Architecture
 
+### System Architecture Diagram
+
+```mermaid
+graph TB
+    subgraph Client["🖥️ Browser"]
+        UI[Web Dashboard]
+        WS[WebSocket Client]
+    end
+
+    subgraph Frontend["Frontend Layer"]
+        Templates[Jinja2 Templates]
+        Static[Static Assets<br/>CSS / JS]
+    end
+
+    subgraph Backend["Backend Layer (FastAPI)"]
+        Auth[Auth Middleware<br/>HTTP Basic Auth]
+        Router[API Router]
+        
+        subgraph Routes["Routes"]
+            ScansAPI["/scans/*"]
+            LogsAPI["/ws/logs/*"]
+            ResultsAPI["/results/*"]
+            ProcessAPI["/process/*"]
+            RerunAPI["/api/rerun/*"]
+        end
+
+        subgraph Services["Services"]
+            Runner[Scan Runner<br/>subprocess.Popen]
+            LogStore[Log Store<br/>Memory + Disk]
+            ProcessTracker[Process Tracker<br/>psutil metrics]
+            ResultsParser[Results Parser]
+        end
+
+        subgraph Storage["Storage"]
+            ScanStore[(scans.json<br/>File Lock)]
+            LogFiles[(logs/*.log)]
+        end
+    end
+
+    subgraph ReconEngine["Recon Engine"]
+        MagicRecon[magicrecon.sh<br/>Bash Script]
+        
+        subgraph Tools["Security Tools"]
+            Subfinder[Subfinder]
+            Nmap[Nmap]
+            Httpx[Httpx]
+            Nuclei[Nuclei]
+            WhatWeb[WhatWeb]
+            Wafw00f[Wafw00f]
+        end
+    end
+
+    subgraph Targets["Target Results"]
+        ScanResults[(Scan Output<br/>per domain/phase)]
+    end
+
+    %% Client connections
+    UI -->|HTTP| Auth
+    WS -->|WebSocket| LogsAPI
+    
+    %% Frontend serving
+    Auth --> Router
+    Router --> Templates
+    Router --> Static
+    
+    %% API routing
+    Router --> ScansAPI
+    Router --> ResultsAPI
+    Router --> ProcessAPI
+    Router --> RerunAPI
+
+    %% Service connections
+    ScansAPI -->|Start/Stop| Runner
+    ScansAPI -->|CRUD| ScanStore
+    LogsAPI -->|Stream| LogStore
+    ResultsAPI -->|Read| ResultsParser
+    ProcessAPI -->|Metrics| ProcessTracker
+    RerunAPI -->|Restart| Runner
+
+    %% Runner execution
+    Runner -->|spawn| MagicRecon
+    Runner -->|write| LogStore
+    Runner -->|update| ScanStore
+    LogStore -->|persist| LogFiles
+
+    %% MagicRecon tools
+    MagicRecon --> Subfinder
+    MagicRecon --> Nmap
+    MagicRecon --> Httpx
+    MagicRecon --> Nuclei
+    MagicRecon --> WhatWeb
+    MagicRecon --> Wafw00f
+
+    %% Output
+    MagicRecon -->|save| ScanResults
+    ResultsParser -->|read| ScanResults
+    ProcessTracker -->|monitor PID| Runner
+
+    %% Styling
+    classDef client fill:#e1f5fe,stroke:#0288d1
+    classDef frontend fill:#f3e5f5,stroke:#7b1fa2
+    classDef backend fill:#e8f5e9,stroke:#388e3c
+    classDef recon fill:#fff3e0,stroke:#f57c00
+    classDef storage fill:#fce4ec,stroke:#c62828
+
+    class UI,WS client
+    class Templates,Static frontend
+    class Auth,Router,ScansAPI,LogsAPI,ResultsAPI,ProcessAPI,RerunAPI,Runner,LogStore,ProcessTracker,ResultsParser backend
+    class MagicRecon,Subfinder,Nmap,Httpx,Nuclei,WhatWeb,Wafw00f recon
+    class ScanStore,LogFiles,ScanResults storage
+```
+
+### Data Flow
+
+```mermaid
+sequenceDiagram
+    participant User as 🖥️ User
+    participant API as FastAPI
+    participant Runner as Scan Runner
+    participant MR as MagicRecon.sh
+    participant FS as File System
+
+    User->>API: POST /scans/create (domain, mode)
+    API->>API: Validate input (regex)
+    API->>FS: Save scan to scans.json
+    API->>Runner: Start background thread
+    API-->>User: 200 {scan_id}
+
+    Runner->>MR: subprocess.Popen(bash magicrecon.sh -d domain)
+    Runner->>FS: Save PID to scans.json
+
+    loop Live Scanning
+        MR->>MR: Run recon tools (nmap, subfinder...)
+        MR-->>Runner: stdout line
+        Runner->>FS: Append to logs/{scan_id}.log
+        User->>API: WebSocket /ws/logs/{scan_id}
+        API-->>User: Stream log lines
+    end
+
+    MR-->>Runner: Process exits (code 0/1)
+    Runner->>FS: Update status → completed/failed
+    Runner->>FS: Save live_log.txt to results dir
+
+    User->>API: GET /results/tree/{domain}
+    API->>FS: Read scan results directory
+    API-->>User: File tree JSON
+
+    User->>API: GET /results/file/{domain}?path=...
+    API->>API: Path traversal check
+    API->>FS: Read file content
+    API-->>User: File content
+```
+
+### Directory Structure
+
 ```
 magicrecon-web/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py              # FastAPI app, routes, dashboard
+│   │   ├── main.py              # FastAPI app, lifespan, dashboard routes
+│   │   ├── auth.py              # HTTP Basic authentication
+│   │   ├── logger.py            # Logging framework
 │   │   ├── models/scan.py       # Pydantic scan model
-│   │   ├── routes/              # API endpoints (scans, logs, results, rerun)
-│   │   ├── services/            # Runner, log store, results parser
-│   │   └── storage/             # JSON-based scan persistence
-│   ├── magicRecon/              # MagicRecon bash tool (submodule)
-│   └── requirements.txt
+│   │   ├── routes/              # API endpoints (scans, logs, results, rerun, process)
+│   │   ├── services/            # Runner, log store, process tracker, results parser
+│   │   └── storage/             # JSON-based scan persistence with file locking
+│   ├── tests/                   # Unit tests
+│   ├── logs/                    # Persisted scan logs
+│   ├── magicRecon/              # MagicRecon bash recon tool
+│   ├── requirements.txt
+│   ├── .env.example             # Environment config template
+│   └── DEPLOYMENT.md            # Production deployment guide
 └── frontend/
-    ├── templates/               # Jinja2 HTML templates
+    ├── templates/               # Jinja2 HTML templates (dashboard, scan, results)
     └── static/                  # CSS, JS assets
 ```
 
